@@ -56,14 +56,22 @@ _AGENT_COLORS = {
 class ConsoleTracer:
     """Human-readable, step-by-step trace of the agents' reasoning."""
 
-    def __init__(self, otlp_endpoint: str = "") -> None:
+    def __init__(self, otlp_endpoint: str = "", delay: float = 0.0) -> None:
         self.otlp_endpoint = otlp_endpoint
+        # Base pause (seconds) inserted after each trace line so the reasoning
+        # reveals at a watchable pace when recording the demo. 0 = full speed.
+        self.delay = max(0.0, float(delay))
         self._otel = self._init_otel(otlp_endpoint) if otlp_endpoint else None
+
+    def _pace(self, factor: float = 1.0) -> None:
+        if self.delay:
+            time.sleep(self.delay * factor)
 
     # -- public API -------------------------------------------------------- #
     def stage(self, title: str) -> None:
         line = f"\n══════ {title} ══════"
         _console.rule(f"[bold]{title}") if _RICH else print(line)
+        self._pace(1.8)
 
     def agent(self, name: str, action: str) -> None:
         color = _AGENT_COLORS.get(name, "white")
@@ -72,12 +80,14 @@ class ConsoleTracer:
         else:
             print(f"  ▸ {name}: {action}")
         self._span(f"{name}.{action[:40]}")
+        self._pace(1.0)
 
     def tool(self, server: str, call: str) -> None:
         if _RICH:
             _console.print(f"   [dim]⛁ {server} → {call}[/]")
         else:
             print(f"     ⛁ {server} → {call}")
+        self._pace(0.8)
 
     def finding(self, text: str, verdict: str = "") -> None:
         mark = {"CONFIRMED": "✓", "REFUTED": "✗", "SUPPORTED": "•",
@@ -88,15 +98,18 @@ class ConsoleTracer:
             _console.print(f"     [{color}]{mark}[/] {text}")
         else:
             print(f"       {mark} {text}")
+        self._pace(0.9)
 
     def note(self, text: str) -> None:
         _console.print(f"   [italic dim]{text}[/]") if _RICH else print(f"     … {text}")
+        self._pace(0.9)
 
     def panel(self, title: str, body: str) -> None:
         if _RICH:
             _console.print(Panel(body, title=title, border_style="bold green"))
         else:
             print(f"\n--- {title} ---\n{body}\n")
+        self._pace(1.5)
 
     # -- OpenTelemetry (live) --------------------------------------------- #
     def _init_otel(self, endpoint: str) -> Any:

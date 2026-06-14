@@ -15,9 +15,11 @@ Finding *why* means digging through App Insights, Azure Monitor, and your git
 history by hand. Sentinel does that diagnosis for you — autonomously."
 
 ### 0:15–0:25 — Kick it off
-**Do:** run
+**Do:** run (use `--slow` so the reasoning reveals at a watchable, narratable pace)
 ```bash
-python -m sentinel --scenario checkout_500
+python -m sentinel --scenario checkout_500 --slow
+# Windows one-liner with a 3-2-1 countdown:  .\record.ps1
+# custom pace:  python -m sentinel --scenario checkout_500 --delay 0.9
 ```
 **Say:** "One command. Watch it think — these are real agents on Microsoft
 Foundry, built with the Microsoft Agent Framework."
@@ -56,7 +58,7 @@ Recommended action: roll it back."
 ### 1:40–1:55 — It actually reasons (proof) + postmortem
 **Do:** run
 ```bash
-python -m sentinel --scenario api_latency_infra
+python -m sentinel --scenario api_latency_infra --slow
 ```
 and flash the postmortem file.
 **Say:** "Same agent, a different incident — and it reaches a *different* correct
@@ -74,6 +76,7 @@ And every run ships a blameless postmortem automatically."
 - [ ] `pip install rich` (color trace)
 - [ ] Terminal cleared, font ≥ 18pt, dark theme
 - [ ] Dry-run both scenarios once so timing feels natural
+- [ ] Use `--slow` (or `.\record.ps1`) when recording so the trace is narratable; tune with `--delay 0.9`
 - [ ] Have `out/INC-4471.postmortem.md` open in a second pane to flash
 - [ ] (Optional live shot) Azure MCP running: `npx -y @azure/mcp@latest server start`
 - [ ] No secrets/keys visible on screen

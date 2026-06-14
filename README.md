@@ -83,6 +83,19 @@ python -m sentinel --list                          # list scenarios
 
 > Optional: `pip install rich` for colorized trace output (auto-detected).
 
+### 🎥 Recording a demo
+
+Pace the reasoning so it's narratable on camera:
+
+```bash
+python -m sentinel --scenario checkout_500 --slow      # ~0.7s per line
+python -m sentinel --scenario checkout_500 --delay 0.9 # custom pace
+.\record.ps1                                            # Windows: 3-2-1 countdown + paced run
+./record.sh                                             # macOS/Linux equivalent
+```
+
+See [DEMO_SCRIPT.md](DEMO_SCRIPT.md) for the full 2-minute shot list.
+
 ---
 
 ## Live mode — real Microsoft Foundry + MCP

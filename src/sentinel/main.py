@@ -16,6 +16,7 @@ from pathlib import Path
 from .config import Config
 from .models import IncidentAlert
 from .orchestrator import SentinelOrchestrator
+from .tracing import ConsoleTracer
 
 # repo-root/scenarios (works whether installed or run from source)
 SCENARIO_DIRS = [
@@ -56,6 +57,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scenario", default="checkout_500", help="scenario name or path")
     ap.add_argument("--out", default=None, help="write the postmortem markdown here")
     ap.add_argument("--list", action="store_true", help="list available scenarios")
+    ap.add_argument("--slow", action="store_true",
+                    help="pace the reasoning trace for screen recording (~0.7s/line)")
+    ap.add_argument("--delay", type=float, default=None,
+                    help="custom per-line delay in seconds (overrides --slow)")
     args = ap.parse_args(argv)
 
     if args.list:
@@ -67,7 +72,9 @@ def main(argv: list[str] | None = None) -> int:
     scenario = json.loads(_resolve_scenario(args.scenario).read_text(encoding="utf-8"))
     alert = _load_alert(scenario)
 
-    orchestrator = SentinelOrchestrator(cfg)
+    delay = args.delay if args.delay is not None else (0.7 if args.slow else 0.0)
+    tracer = ConsoleTracer(cfg.otlp_endpoint, delay=delay)
+    orchestrator = SentinelOrchestrator(cfg, tracer)
     resolution = orchestrator.run(alert, scenario)
 
     out = Path(args.out) if args.out else (Path.cwd() / "out" / f"{alert.id}.postmortem.md")
